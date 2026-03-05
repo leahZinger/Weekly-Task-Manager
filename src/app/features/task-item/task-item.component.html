@@ -1,0 +1,8 @@
+<div class="task-pill">
+  <span [class.completed]="task.completed">{{ task.title }}</span>
+  <div class="task-actions">
+    <input type="checkbox" [checked]="task.completed" (change)="toggleComplete.emit(task)" />
+    <button (click)="edit.emit(task)">✏️</button>
+    <button (click)="delete.emit(task.id!)">🗑️</button>
+  </div>
+</div>

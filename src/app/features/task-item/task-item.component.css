@@ -1,0 +1,39 @@
+.weekly-board {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr); /* 7 ימים בשבוע */
+  gap: 1rem;
+  padding: 1rem;
+  font-family: 'Inter', sans-serif;
+  direction: rtl;
+}
+.tasks-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr); /* 5 משימות בשורה */
+  gap: 0.3rem; /* רווח קטן */
+  margin-top: 0.5rem;
+}
+
+.task-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.task-pill {
+  font-size: 1rem;             /* טקסט קריא יותר */
+  padding: 1rem 1.2rem;        /* יותר פדינג פנימי */
+  border-radius: 12px;         /* פינות חלקות יותר */
+  width: 100%;                  /* משימה תתפוס את כל רוחב העמודה */
+  min-height: 70px;            /* יותר גובה */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #FF758C, #FF7EB3);
+  color: #fff;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-pill:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+

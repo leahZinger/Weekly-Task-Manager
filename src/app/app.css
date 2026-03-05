@@ -1,0 +1,17 @@
+/* עריכת כל הגוף של הדף */
+body {
+  /* שימוש בגופן Segoe UI על ידי העדפה, עם גופנים חלופיים */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  /* צבע רקע אפור בהיר */
+  background-color: #f2f3f7;
+  /* הסרת margin ברירת מחדל */
+  margin: 0;
+  /* הוספת ריווח בקצוות הדף */
+  padding: 20px;
+}
+
+/* עריכת כל כותרות 1, 2, 3 */
+h1, h2, h3 {
+  /* צבע כחול כהה עמוק לכותרות */
+  color: #3a5f8a;
+}
