@@ -3,5 +3,5 @@ import { WeeklyBoardComponent } from './features/weekly-board/weekly-board.compo
 
 export const routes: Routes = [
   { path: '', component: WeeklyBoardComponent }, 
-  { path: '**', redirectTo: '' } // הגנה מפני נתיבים לא קיימים
+  { path: '**', redirectTo: '' } 
 ];

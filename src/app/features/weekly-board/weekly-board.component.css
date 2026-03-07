@@ -299,3 +299,35 @@ input[type="checkbox"] {
   text-align: right;
   color: #b2bec3;
 }
+/* לוח המשימות המעודכן */
+.task-item {
+  background: #1e293b;
+  border-left: 4px solid #6366f1; /* פס צבעוני בצד */
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.task-item:hover {
+  background: #2d3748;
+  transform: translateX(-5px); /* אפקט תזוזה קל */
+}
+
+/* טקסט משימה שבוצעה */
+.task-text.completed {
+  color: #64748b;
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* עיצוב הצ'קבוקס שיראה יוקרתי */
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  accent-color: #10b981; /* צבע ירוק "בוצע" */
+}

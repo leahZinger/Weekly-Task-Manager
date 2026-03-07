@@ -6,34 +6,35 @@ import { from, Observable, map } from 'rxjs';
   providedIn: 'root'
 })
 export class TaskService {
-  private supabase: SupabaseClient;
+private supabase: SupabaseClient;
 
   constructor() {
     this.supabase = createClient(
       'https://xbtdodzhegrmfvnwtmxc.supabase.co', 
-      'sb_publishable_jDdLazvW9-TGzn9zNRnCZg_Iz-TgnzN'
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhidGRvZHpoZWdybWZ2bnd0bXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzMDY4NjIsImV4cCI6MjA4Nzg4Mjg2Mn0.2UXHu53QaNjCe0XgMgto1VYH3wukATIlJutTL7n_FDM'
     );
   }
 
   getTasks(): Observable<any[]> {
-    // שינוי שם הטבלה ל-weekly-tasks
     return from(this.supabase.from('weekly-tasks').select('*')).pipe(
       map(response => response.data || [])
     );
   }
+async addTask(task: any) {
+  const { data, error } = await this.supabase
+    .from('weekly-tasks')
+    .insert([task])
+    .select()
+    .single();
 
-  addTask(task: any): Observable<any> {
-    // שינוי שם הטבלה ל-weekly-tasks
-    return from(this.supabase.from('weekly-tasks').insert([task]).select()).pipe(
-      map(response => response.data?.[0])
-    );
-  }
+  if (error) throw error;
+  return data;
+}
 
-  deleteTask(id: any): Observable<any> {
-    return from(this.supabase.from('weekly-tasks').delete().eq('id', id));
-  }
-
-  updateTask(id: any, updates: any): Observable<any> {
-    return from(this.supabase.from('weekly-tasks').update(updates).eq('id', id));
-  }
+deleteTask(id: any): Observable<any> {
+  return from(this.supabase.from('weekly-tasks').delete().eq('id', id).select());
+}
+updateTask(id: any, updates: any): Observable<any> {
+  return from(this.supabase.from('weekly-tasks').update(updates).eq('id', id).select());
+}
 }

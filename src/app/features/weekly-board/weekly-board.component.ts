@@ -42,28 +42,39 @@ loadTasks() {
     if (!Array.isArray(allTasks)) return [];
     return allTasks.filter((t: any) => t && t.day === day);
   }
+toggleTaskCompletion(task: any) {
+  const newStatus = !task.is_completed;
+  
+  this.tasks.update(all => all.map(t => t.id === task.id ? { ...t, is_completed: newStatus } : t));
 
-  toggleTaskCompletion(task: any) {
-    const updatedTask = { ...task, is_completed: !task.is_completed };
+  this.taskService.updateTask(task.id, { is_completed: newStatus }).subscribe({
+    next: () => console.log('סטטוס עודכן בהצלחה!'),
+    error: (err) => {
+      console.error('העדכון נכשל:', err);
+      this.tasks.update(all => all.map(t => t.id === task.id ? { ...t, is_completed: !newStatus } : t));
+    }
+  });
+}
+async quickAdd(day: string, input: HTMLInputElement) { 
+  if (!input.value.trim()) return;
+
+  const newTask = { 
+    tasks: input.value, 
+    day: day, 
+    is_completed: false 
+  };
+
+  try {
+    const saved = await this.taskService.addTask(newTask);
     
-    this.tasks.update(all => all.map(t => t.id === task.id ? updatedTask : t));
-
-    this.taskService.updateTask(task.id, updatedTask).subscribe({
-      error: (err) => {
-        console.error('עדכון סטטוס נכשל:', err);
-        this.tasks.update(all => all.map(t => t.id === task.id ? task : t));
-      }
-    });
-  }
-
-  quickAdd(day: string, input: HTMLInputElement) {
-    if (!input.value.trim()) return;
-    const newTask = { tasks: input.value, day, is_completed: false };
-    this.taskService.addTask(newTask).subscribe(saved => {
+    if (saved) {
       this.tasks.update(prev => [...prev, saved]);
       input.value = '';
-    });
+    }
+  } catch (err) {
+    console.error('Failed to save task:', err);
   }
+}
 
   editTask(task: any) { this.editingTask.set({ ...task }); }
   cancelEdit() { this.editingTask.set(null); }
@@ -119,4 +130,5 @@ loadTasks() {
       alert('שגיאה בשליחה: ' + (err.text || err.message || 'לא ידועה'));
     }
   }
+
 }
