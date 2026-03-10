@@ -1,13 +1,14 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TaskService } from '../../services/tasks.service';
 import emailjs from '@emailjs/browser';
 
 @Component({
   selector: 'app-weekly-board',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink],
   templateUrl: './weekly-board.component.html',
   styleUrls: ['./weekly-board.component.css']
 })
@@ -16,88 +17,98 @@ export class WeeklyBoardComponent implements OnInit {
   days = signal<string[]>(['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי']);
   editingTask = signal<any | null>(null);
   showToast = signal(false);
-  isLoading = signal(true); 
+  isLoading = signal(true);
+
+  taskControl = new FormControl('', {
+    validators: [Validators.required, Validators.minLength(3)],
+    nonNullable: true
+  });
+
+  completionSummary = computed(() => {
+    const all = this.tasks();
+    const done = all.filter(t => t.is_completed).length;
+    return all.length > 0 ? `בוצעו ${done} מתוך ${all.length} משימות` : 'אין משימות השבוע';
+  });
 
   constructor(private taskService: TaskService) {}
- ngOnInit() { this.loadTasks(); }
 
-loadTasks() {
-  this.isLoading.set(true); 
-  this.taskService.getTasks().subscribe({
-    next: (data) => {
-      this.tasks.set(data || []);
-      this.isLoading.set(false); 
-    },
-    error: (err) => {
-      console.error('טעינה נכשלה בגלל חסימת רשת:', err);
-     
-    }
-  });
-}
- 
+  ngOnInit() { this.loadTasks(); }
 
-
-  getFilteredTasks(day: string): any[] {
-    const allTasks = this.tasks(); 
-    if (!Array.isArray(allTasks)) return [];
-    return allTasks.filter((t: any) => t && t.day === day);
+  loadTasks() {
+    this.isLoading.set(true);
+    this.taskService.getTasks().subscribe({
+      next: (data) => {
+        this.tasks.set(data || []);
+        this.isLoading.set(false);
+      },
+      error: () => this.isLoading.set(false)
+    });
   }
+
+  getFilteredTasks(day: string) {
+    return this.tasks().filter(t => t.day === day);
+  }
+
+  async addTask(day: string) {
+    if (this.taskControl.invalid) return;
+    const newTask = { tasks: this.taskControl.value, day, is_completed: false };
+    const saved = await this.taskService.addTask(newTask);
+    this.tasks.update(prev => [...prev, saved]);
+    this.taskControl.reset();
+  }
+
+  deleteTask(id: any) {
+    this.taskService.deleteTask(id).subscribe({
+      next: (res) => {
+        if (res.data && res.data.length > 0) {
+          this.tasks.update(all => all.filter(t => t.id !== id));
+        } else {
+          alert('המחיקה נכשלה בשרת');
+        }
+      }
+    });
+  }
+
 toggleTaskCompletion(task: any) {
   const newStatus = !task.is_completed;
-  
-  this.tasks.update(all => all.map(t => t.id === task.id ? { ...t, is_completed: newStatus } : t));
 
   this.taskService.updateTask(task.id, { is_completed: newStatus }).subscribe({
-    next: () => console.log('סטטוס עודכן בהצלחה!'),
-    error: (err) => {
-      console.error('העדכון נכשל:', err);
-      this.tasks.update(all => all.map(t => t.id === task.id ? { ...t, is_completed: !newStatus } : t));
-    }
+    next: (response) => {
+      if (response.data && response.data.length > 0) {
+        console.log('הסטטוס עודכן בענן בהצלחה');
+        this.tasks.update(allTasks => 
+          allTasks.map(t => t.id === task.id ? { ...t, is_completed: newStatus } : t)
+        );
+      } else {
+        console.error('העדכון נכשל - השרת לא מצא את השורה או שאין Policy');
+        alert('השינוי לא נשמר בענן. בדקי את ה-Policies ב-Supabase.');
+      }
+    },
+    error: (err) => console.error('שגיאת תקשורת:', err)
   });
-}
-async quickAdd(day: string, input: HTMLInputElement) { 
-  if (!input.value.trim()) return;
-
-  const newTask = { 
-    tasks: input.value, 
-    day: day, 
-    is_completed: false 
-  };
-
-  try {
-    const saved = await this.taskService.addTask(newTask);
-    
-    if (saved) {
-      this.tasks.update(prev => [...prev, saved]);
-      input.value = '';
-    }
-  } catch (err) {
-    console.error('Failed to save task:', err);
-  }
 }
 
   editTask(task: any) { this.editingTask.set({ ...task }); }
   cancelEdit() { this.editingTask.set(null); }
-
   saveEdit() {
-    const task = this.editingTask();
-    if (!task) return;
-    this.taskService.updateTask(task.id || task._id, task).subscribe(() => {
-      this.tasks.update(all => all.map(t => (t.id === task.id || t._id === task._id) ? task : t));
-      this.cancelEdit();
-    });
-  }
+  const task = this.editingTask();
+  if (!task) return;
 
-  deleteTask(id: string) {
-    this.taskService.deleteTask(id).subscribe({
-      next: () => {
-        this.tasks.update(allTasks => allTasks.filter(t => t.id !== id && t._id !== id));
-      },
-      error: (err) => console.error('מחיקה נכשלה:', err)
-    });
-  }
+  this.taskService.updateTask(task.id, { tasks: task.tasks }).subscribe({
+    next: (response) => {
+      if (response.data && response.data.length > 0) {
+        console.log('העריכה נשמרה בענן!');
+        this.tasks.update(all => all.map(t => t.id === task.id ? task : t));
+        this.cancelEdit();
+      } else {
+        alert('העדכון נכשל בשרת');
+      }
+    },
+    error: (err) => console.error('שגיאת עריכה:', err)
+  });
+}
 
-  async sendWeeklySummary(email: string) {
+   async sendWeeklySummary(email: string) {
     if (!email || !email.includes('@')) return alert('נא להזין כתובת מייל תקינה');
 
     const RLM = '\u200F'; 
@@ -130,5 +141,4 @@ async quickAdd(day: string, input: HTMLInputElement) {
       alert('שגיאה בשליחה: ' + (err.text || err.message || 'לא ידועה'));
     }
   }
-
 }

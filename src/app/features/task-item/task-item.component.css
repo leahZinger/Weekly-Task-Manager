@@ -12,7 +12,8 @@
   gap: 0.3rem; /* רווח קטן */
   margin-top: 0.5rem;
 }
-
+  .task-pill { display: flex; justify-content: space-between; margin: 4px 0; }
+    .completed { text-decoration: line-through; }
 .task-pill:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(0,0,0,0.1);

@@ -1,34 +1,28 @@
 <div class="main-container">
-  <h1 class="title">לוח משימות שבועי</h1>
-
-  @if (isLoading()) {
-  <div class="loader-container">
-    <div class="spinner"></div>
-    <p>מנסה להתחבר לשרת...</p>
-    <p style="color: orange; font-size: 0.8em;">אם זה לוקח זמן, ייתכן ויש חסימת אינטרנט (NetFree)</p>
+  <div class="header-nav">
+    <h1 class="title">לוח משימות שבועי</h1>
+    <a routerLink="/about" class="about-btn">אודות המערכת ℹ️</a>
   </div>
 
+  <div class="stats-banner">{{ completionSummary() }}</div>
+
+  @if (isLoading()) {
+    <div class="loader-container"><div class="spinner"></div></div>
   } @else {
     <div class="weekly-board">
       @for (day of days(); track day) {
         <div class="day-column">
           <div class="day-header"><h3>{{ day }}</h3></div>
-          
           <div class="task-list">
             @for (task of getFilteredTasks(day); track task.id) {
               <div class="task-card">
                 @if (editingTask()?.id === task.id) {
                   <input [(ngModel)]="editingTask()!.tasks" (keyup.enter)="saveEdit()">
                   <button (click)="saveEdit()">✅</button>
-                  <button (click)="cancelEdit()">❌</button>
                 } @else {
                   <div class="task-content">
-                    <input type="checkbox" 
-                           [checked]="task.is_completed" 
-                           (change)="toggleTaskCompletion(task)">
-                    <span class="task-text" [class.completed]="task.is_completed">
-                      {{ task.tasks }}
-                    </span>
+                    <input type="checkbox" [checked]="task.is_completed" (change)="toggleTaskCompletion(task)">
+                    <span [class.completed]="task.is_completed">{{ task.tasks }}</span>
                   </div>
                   <div class="task-actions">
                     <button (click)="editTask(task)">✏️</button>
@@ -36,20 +30,16 @@
                   </div>
                 }
               </div>
-            } @empty {
-              <p class="empty-msg">אין משימות ליום זה</p>
             }
           </div>
-
           <div class="add-area">
-            <input #taskIn (keyup.enter)="quickAdd(day, taskIn)" placeholder="משימה חדשה...">
-            <button (click)="quickAdd(day, taskIn)">+</button>
+            <input [formControl]="taskControl" (keyup.enter)="addTask(day)" placeholder="משימה...">
+            <button (click)="addTask(day)" [disabled]="taskControl.invalid">+</button>
           </div>
         </div>
       }
-    </div>
+   </div>
   }
-
   <div class="email-section">
     <div class="email-box rtl-fix">
       <input #emailIn type="email" placeholder="הכנס מייל לקבלת סיכום..." class="email-input">

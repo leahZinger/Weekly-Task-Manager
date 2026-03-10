@@ -6,7 +6,7 @@ import { from, Observable, map } from 'rxjs';
   providedIn: 'root'
 })
 export class TaskService {
-private supabase: SupabaseClient;
+  private supabase: SupabaseClient;
 
   constructor() {
     this.supabase = createClient(
@@ -20,21 +20,33 @@ private supabase: SupabaseClient;
       map(response => response.data || [])
     );
   }
-async addTask(task: any) {
-  const { data, error } = await this.supabase
-    .from('weekly-tasks')
-    .insert([task])
-    .select()
-    .single();
 
-  if (error) throw error;
-  return data;
-}
-
+  async addTask(task: any) {
+    const { data, error } = await this.supabase
+      .from('weekly-tasks')
+      .insert([task])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
 deleteTask(id: any): Observable<any> {
-  return from(this.supabase.from('weekly-tasks').delete().eq('id', id).select());
+  const numericId = Number(id); 
+  return from(this.supabase
+    .from('weekly-tasks')
+    .delete()
+    .eq('id', numericId) 
+    .select()
+  );
 }
 updateTask(id: any, updates: any): Observable<any> {
-  return from(this.supabase.from('weekly-tasks').update(updates).eq('id', id).select());
+  const numericId = Number(id); 
+  
+  return from(this.supabase
+    .from('weekly-tasks')
+    .update(updates)
+    .eq('id', numericId)
+    .select()
+  );
 }
 }

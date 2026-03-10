@@ -6,17 +6,8 @@ import { CommonModule } from '@angular/common';
   selector: 'app-task-item',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <div class="task-pill">
-      <span [class.completed]="task.completed">{{ task.title }}</span>
-      <button (click)="edit.emit(task)">✏️</button>
-      <button (click)="delete.emit(task._id!)">🗑️</button>
-    </div>
-  `,
-  styles: [`
-    .task-pill { display: flex; justify-content: space-between; margin: 4px 0; }
-    .completed { text-decoration: line-through; }
-  `]
+  template: './task-item.component.html',
+  styles: ['./task-item.component.css']
 })
 export class TaskItemComponent {
   @Input() task!: Task;
